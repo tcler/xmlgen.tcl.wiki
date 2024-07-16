@@ -50,3 +50,5 @@ set xmlfile [ open xxx.xml w+ ]
 }
 close $xmlfile
 ----
+
+Take care if the attribute value contains space-sign.
