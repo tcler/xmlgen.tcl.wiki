@@ -1,0 +1,52 @@
+Welcome to the xmlgen.tcl wiki!
+
+Example to generate the following XML-file:
+
+[source,xml]
+----
+<rootElement>
+ <ab at0="abc" at1="def" at2="fgh" at3="dfr ds">&gt;Es ist ein Text&amp;1</ab>
+ <ab at0="abc" at1="def" at2="fgh" at3="dfr gh">&gt;Es ist ein Text&amp;1</ab>
+ <ab at0="abc" at1="def" at2="fgh" at3="dfr AB">&gt;Es ist ein &lt;Tex&amp;&amp;t1</ab>
+ <ab n="e0">&gt;Es ist ei&lt;n Text&amp;</ab>
+</rootElement>
+----
+
+
+.writeXML.tcl
+[source,tcl]
+----
+
+package require xmlgen
+ 
+proc generateContent {} {
+  set text [ ::xmlgen::esc ">Es ist ein Text&1" ]
+  ::xmlgen::doTag ab at0=abc at1=def at2=fgh {at3=dfr ds} - $text
+
+  ::xmlgen::doTag ab at0=abc at1=def at2=fgh at3=dfr\ gh - $text
+
+  set text [ ::xmlgen::esc ">Es ist ein <Tex&&t1" ]
+  set lstAtt [list]
+  lappend lstAtt ::xmlgen::doTag
+  lappend lstAtt ab 
+  lappend lstAtt at0=abc 
+  lappend lstAtt at1=def 
+  lappend lstAtt at2=fgh 
+  lappend lstAtt "at3=dfr AB" 
+  lappend lstAtt - 
+  lappend lstAtt $text 
+  eval $lstAtt
+
+  set text [ ::xmlgen::esc ">Es ist ei<n Text&" ]
+  ::xmlgen::doTag ab n=e0 - $text
+}
+
+
+set xmlfile [ open xxx.xml w+ ]
+::xmlgen::channel $xmlfile {
+  ::xmlgen::doTag rootElement {} ! {
+    generateContent
+  }
+}
+close $xmlfile
+----
